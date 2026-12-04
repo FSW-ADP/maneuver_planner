@@ -1,0 +1,20 @@
+#cause codes:
+94: stationary vehicle
+2: accident
+1: traffic jam
+201: dynamic speed lane management
+200: dynamic speed limit information
+202: lane closure
+
+
+#internal road sign codes:
+0: nothing 
+1: stationary vehicle 
+2: traffic jam 
+3: accident 
+4: speedlimit 
+5: lanechange
+
+
+#driver alter bei (internal road sign code)
+1

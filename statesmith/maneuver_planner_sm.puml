@@ -1,0 +1,498 @@
+@startuml maneuver_planner_sm
+hide empty description
+/'! $CONFIG : toml
+[SmRunnerSettings]
+transpilerId = "Cpp"
+
+[RenderConfig]
+AutoExpandedVars = """
+double in_travel_speed;
+double in_event_distance;
+int64_t in_designated_lane;
+double in_speed_limit;
+double in_current_speed;
+int64_t in_ad_level;
+int64_t in_current_lane;
+bool in_emergency_lane_availabile;
+double in_action_distance;
+bool in_applicable_lane;
+int64_t in_szenario_code;
+int64_t in_open_lane;
+bool in_all_lanes;
+double in_distance_counter;
+double out_max_speed;
+double out_action_distance;
+int64_t out_designated_lane;
+int16_t out_alert_driver;
+double out_event_distance;
+int16_t out_road_sign;
+double out_stop_dis;
+int64_t cause_code_handle;
+double event_speed;
+double initial_distance_counter;
+double in_time_s;
+double t_entry_OneOrMoreLanesBlocked_AlertDriver;
+"""
+'/
+state J271 <<choice>>
+state J272 <<choice>>
+state J274 <<choice>>
+state J275 <<choice>>
+state J277 <<choice>>
+state J279 <<choice>>
+state J281 <<choice>>
+state J283 <<choice>>
+state J285 <<choice>>
+state J287 <<choice>>
+[*] --> S70 : / { out_max_speed = 1337.0; out_action_distance = 0; }
+state "OneOrMoreLanesBlocked" as S25 {
+  [*] --> S27
+  state "ShowRoadSign" as S26
+  S26 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "InLane" as S27
+  S27 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S27 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "EnableEventSpeed" as S28
+  S28 : enter / out_max_speed=event_speed;
+  S28 : do / out_max_speed=event_speed;
+  state "ChangeLane" as S29
+  S29 : enter / {
+  S29 :   out_designated_lane = in_open_lane;
+  S29 :   out_action_distance = 0;
+  S29 : }
+  S29 : do / {
+  S29 :   out_designated_lane = in_open_lane;
+  S29 :   out_action_distance = 0;
+  S29 : }
+  state "AlertDriver" as S30
+  S30 : enter / t_entry_OneOrMoreLanesBlocked_AlertDriver = in_time_s;
+  S30 : do / {
+  S30 :   out_alert_driver = 1;
+  S30 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S30 : }
+  state "Keep" as S31
+  S31 : enter / out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S31 : do / out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  state "Return" as S32
+  S32 : enter / out_event_distance = 0;
+  S32 : do / out_event_distance = 0;
+}
+state "MRM" as S53 {
+  [*] --> S54
+  state "MRM_Speed" as S54
+  S54 : do / {
+  S54 :   out_max_speed = 20.0;
+  S54 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S54 :   out_alert_driver = 0;
+  S54 :   out_road_sign = 9;
+  S54 : }
+  state "ChangeLane" as S55
+  S55 : enter / {
+  S55 :   out_designated_lane = 0;
+  S55 :   out_action_distance = 0;
+  S55 : }
+  S55 : do / {
+  S55 :   out_designated_lane = 0;
+  S55 :   out_action_distance = 0;
+  S55 : }
+  state "Stop_Vehicle" as S56
+  S56 : enter / {
+  S56 :   out_max_speed = 0.0;
+  S56 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S56 : }
+  S56 : do / {
+  S56 :   out_max_speed = 0.0;
+  S56 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S56 : }
+  state "Return" as S57
+}
+state "StationaryVehicle" as S69
+S69 : enter / {
+S69 :   out_road_sign = 1;
+S69 :   out_max_speed=100;
+S69 :   event_speed=100;
+S69 : }
+S69 : do / {
+S69 :   out_road_sign = 1;
+S69 :   out_max_speed=100;
+S69 :   event_speed=100;
+S69 : }
+state "Idle" as S70
+S70 : enter / {
+S70 :   out_max_speed = 1337.0;
+S70 :   event_speed = 1337.0;
+S70 :   out_alert_driver = 0;
+S70 :   out_designated_lane = 100;
+S70 :   out_action_distance = 0.0;
+S70 :   out_road_sign = 0;
+S70 :   out_stop_dis = in_current_speed / 3.6 * 10 + 0.5*in_current_speed / 3.6*in_current_speed / 3.6/1;
+S70 :   initial_distance_counter = in_distance_counter;
+S70 : }
+S70 : do / {
+S70 :   out_max_speed = 1337.0;
+S70 :   event_speed = 1337.0;
+S70 :   out_alert_driver = 0;
+S70 :   out_designated_lane = 100;
+S70 :   out_action_distance = 0.0;
+S70 :   out_road_sign = 0;
+S70 :   out_stop_dis = in_current_speed / 3.6 * 10 + 0.5*in_current_speed / 3.6*in_current_speed / 3.6/1;
+S70 :   initial_distance_counter = in_distance_counter;
+S70 : }
+state "Accident" as S71
+S71 : enter / {
+S71 :   out_road_sign=3;
+S71 :   out_max_speed=100;
+S71 :   event_speed=80;
+S71 : }
+S71 : do / {
+S71 :   out_road_sign=3;
+S71 :   out_max_speed=100;
+S71 :   event_speed=80;
+S71 : }
+state "RoadWork" as S72
+S72 : enter / {
+S72 :   out_road_sign=6;
+S72 :   out_max_speed=100;
+S72 :   event_speed=80;
+S72 : }
+S72 : do / {
+S72 :   out_road_sign=6;
+S72 :   out_max_speed=100;
+S72 :   event_speed=80;
+S72 : }
+state "LaneClosure" as S73
+S73 : enter / out_road_sign = 7;
+S73 : do / out_road_sign = 7;
+state "Traffic_Jam_Ahead" as S74 {
+  [*] --> S75
+  state "BeforeDrivingToStart" as S75
+  S75 : enter / {
+  S75 :   out_road_sign = 2;
+  S75 :   // dist_to_react = in_action_distance - (t * v);
+  S75 : }
+  S75 : do / {
+  S75 :   out_road_sign = 2;
+  S75 :   // dist_to_react = in_action_distance - (t * v);
+  S75 : }
+  state "DrivingToStart" as S76
+  S76 : enter / {
+  S76 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S76 :   out_event_distance = in_event_distance;
+  S76 :   out_max_speed = 80.0;
+  S76 :   out_road_sign = 2;
+  S76 : }
+  S76 : do / {
+  S76 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S76 :   out_event_distance = in_event_distance;
+  S76 :   out_max_speed = 80.0;
+  S76 :   out_road_sign = 2;
+  S76 : }
+  state "Keep" as S77
+  S77 : enter / {
+  S77 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S77 :   out_action_distance = 0;
+  S77 : }
+  S77 : do / {
+  S77 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S77 :   out_action_distance = 0;
+  S77 : }
+  state "Return" as S78
+  S78 : enter / {
+  S78 :   out_event_distance = 0;
+  S78 :   out_max_speed = in_travel_speed;
+  S78 : }
+  S78 : do / {
+  S78 :   out_event_distance = 0;
+  S78 :   out_max_speed = in_travel_speed;
+  S78 : }
+}
+state "Dynamic_Speed_Lane_Management" as S88 {
+  [*] --> S90
+  state "DriveToStart" as S89
+  S89 : enter / {
+  S89 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S89 :   out_event_distance = in_event_distance;
+  S89 :   out_road_sign = 5;
+  S89 : }
+  S89 : do / {
+  S89 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S89 :   out_event_distance = in_event_distance;
+  S89 :   out_road_sign = 5;
+  S89 : }
+  state "InLane" as S90
+  state "StartManeuver" as S91
+  S91 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S91 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Keep" as S92
+  S92 : enter / {
+  S92 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S92 :   out_action_distance = 0;
+  S92 : }
+  S92 : do / {
+  S92 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S92 :   out_action_distance = 0;
+  S92 : }
+  state "ChangeLane" as S93
+  S93 : enter / {
+  S93 :   out_designated_lane = in_designated_lane;
+  S93 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S93 : }
+  S93 : do / {
+  S93 :   out_designated_lane = in_designated_lane;
+  S93 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S93 : }
+  state "Return" as S94
+  S94 : enter / out_event_distance = 0;
+  S94 : do / out_event_distance = 0;
+}
+state "Dynamic_Speed_Limit_Information" as S113 {
+  [*] --> S115
+  state "DriveToStart" as S114
+  S114 : enter / {
+  S114 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S114 :   out_event_distance = in_event_distance;
+  S114 :   out_road_sign = 4;
+  S114 : }
+  S114 : do / {
+  S114 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S114 :   out_event_distance = in_event_distance;
+  S114 :   out_road_sign = 4;
+  S114 : }
+  state "InLane" as S115
+  state "Release_Speed_Limit" as S116
+  S116 : enter / {
+  S116 :   out_max_speed = in_travel_speed;
+  S116 :   out_action_distance = 0;
+  S116 :   out_event_distance = 0;
+  S116 : }
+  S116 : do / {
+  S116 :   out_max_speed = in_travel_speed;
+  S116 :   out_action_distance = 0;
+  S116 :   out_event_distance = 0;
+  S116 : }
+  state "Keep" as S117
+  S117 : enter / {
+  S117 :   out_max_speed = in_speed_limit;
+  S117 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S117 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter)-50;
+  S117 : }
+  S117 : do / {
+  S117 :   out_max_speed = in_speed_limit;
+  S117 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S117 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter)-50;
+  S117 : }
+  state "Return" as S118
+  S118 : enter / out_event_distance = 0;
+  S118 : do / out_event_distance = 0;
+}
+state "Stay_On_Lane" as S131 {
+  [*] --> S133
+  state "DriveToStart" as S132
+  S132 : enter / {
+  S132 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S132 :   out_event_distance = in_event_distance;
+  S132 :   out_road_sign = 5;
+  S132 : }
+  S132 : do / {
+  S132 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S132 :   out_event_distance = in_event_distance;
+  S132 :   out_road_sign = 5;
+  S132 : }
+  state "InLane" as S133
+  state "StartManeuver" as S134
+  S134 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S134 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Keep" as S135
+  S135 : enter / {
+  S135 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S135 :   out_action_distance = 0;
+  S135 : }
+  S135 : do / {
+  S135 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S135 :   out_action_distance = 0;
+  S135 : }
+  state "Return" as S136
+  S136 : enter / out_event_distance = 0;
+  S136 : do / out_event_distance = 0;
+}
+state "Change_Lane_Left" as S149 {
+  [*] --> S151
+  state "DriveToStart" as S150
+  S150 : enter / {
+  S150 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S150 :   out_event_distance = in_event_distance;
+  S150 :   out_road_sign = 5;
+  S150 : }
+  S150 : do / {
+  S150 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S150 :   out_event_distance = in_event_distance;
+  S150 :   out_road_sign = 5;
+  S150 : }
+  state "InLane" as S151
+  state "StartManeuver" as S152
+  S152 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S152 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Keep" as S153
+  S153 : enter / {
+  S153 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S153 :   out_action_distance = 0;
+  S153 : }
+  S153 : do / {
+  S153 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S153 :   out_action_distance = 0;
+  S153 : }
+  state "ChangeLane" as S154
+  S154 : enter / {
+  S154 :   out_designated_lane = in_current_lane+1;
+  S154 :   out_action_distance = 0;
+  S154 : }
+  S154 : do / {
+  S154 :   out_designated_lane = in_current_lane+1;
+  S154 :   out_action_distance = 0;
+  S154 : }
+  state "KeepTillStart" as S155
+  S155 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S155 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Return" as S156
+  S156 : enter / out_event_distance = 0;
+  S156 : do / out_event_distance = 0;
+}
+state "Change_Lane_Right" as S170 {
+  [*] --> S172
+  state "DriveToStart" as S171
+  S171 : enter / {
+  S171 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S171 :   out_event_distance = in_event_distance;
+  S171 :   out_road_sign = 5;
+  S171 : }
+  S171 : do / {
+  S171 :   out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S171 :   out_event_distance = in_event_distance;
+  S171 :   out_road_sign = 5;
+  S171 : }
+  state "InLane" as S172
+  state "StartManeuver" as S173
+  S173 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S173 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Keep" as S174
+  S174 : enter / {
+  S174 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S174 :   out_action_distance = 0;
+  S174 : }
+  S174 : do / {
+  S174 :   out_event_distance = in_event_distance-((in_distance_counter-initial_distance_counter)-in_action_distance);
+  S174 :   out_action_distance = 0;
+  S174 : }
+  state "ChangeLane" as S175
+  S175 : enter / {
+  S175 :   out_designated_lane = in_current_lane-1;
+  S175 :   out_action_distance =0;
+  S175 : }
+  S175 : do / {
+  S175 :   out_designated_lane = in_current_lane-1;
+  S175 :   out_action_distance =0;
+  S175 : }
+  state "KeepTillStart" as S176
+  S176 : enter / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  S176 : do / out_action_distance = in_action_distance-(in_distance_counter-initial_distance_counter);
+  state "Return" as S177
+  S177 : enter / out_event_distance = 0;
+  S177 : do / out_event_distance = 0;
+}
+state "Apply_Constraint" as S190 {
+  [*] --> S192
+  state "Retun" as S191
+  state "Entry" as S192
+}
+S69 --> S25 : 1. do
+S70 --> J271 : 1. do
+J271 --> S69 : 1. [in_szenario_code == 10094]
+J272 --> S71 : 1. [in_szenario_code == 10002]
+S71 --> S25 : 1. do
+S57 --> S70 : 1. [in_ad_level == 0]
+J274 --> S72 : 1. [in_szenario_code == 10003]
+S72 --> S25 : 1. do
+J275 --> S73 : 1. [in_szenario_code == 10202 || in_szenario_code == 20001]
+S73 --> S25 : 1. do
+S30 --> S53 : 1. [(in_time_s - t_entry_OneOrMoreLanesBlocked_AlertDriver >= 10)]
+S32 --> S70 : 1. do
+J277 --> S74 : 1. [in_szenario_code == 10001 || in_szenario_code == 10027]
+J279 --> S88 : 1. [in_szenario_code == 10201]
+J281 --> S113 : 1. [in_szenario_code == 10200 || in_szenario_code == 20005 || in_szenario_code == 20006 || in_szenario_code == 20007 || in_szenario_code == 20008 || in_szenario_code == 20009 || in_szenario_code == 20010 || in_szenario_code == 20039 || in_szenario_code == 20040 || in_szenario_code == 20041 || in_szenario_code == 20042 || in_szenario_code == 20043]
+J283 --> S131 : 1. [in_szenario_code == 20004]
+J285 --> S149 : 1. [in_szenario_code == 20002]
+J287 --> S170 : 1. [in_szenario_code == 20003]
+S26 --> S30 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance - ((24.0)* in_current_speed/3.6) -50]
+S27 --> S28 : 1. [!in_all_lanes && (in_distance_counter-initial_distance_counter)>=in_action_distance-(16.0*in_current_speed/3.6)-50.0]
+S28 --> S29 : 1. [in_applicable_lane]
+S29 --> S31 : 1. [!in_applicable_lane]
+S31 --> S32 : 1. [(in_distance_counter-initial_distance_counter) >=  in_event_distance + in_action_distance + 50.0 || in_ad_level==0]
+S54 --> S55 : 1. [in_emergency_lane_availabile && in_current_speed < 25.0]
+S55 --> S56 : 1. [in_current_lane == 0]
+S56 --> S57 : 1. [in_current_speed < 5.0]
+S75 --> S78 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S76 --> S77 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance]
+S77 --> S78 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S78 --> S70 : 1. do
+S90 --> S89 : 1. [in_applicable_lane]
+S89 --> S91 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance - ((16.0)* in_current_speed/3.6)]
+S91 --> S93 : 1. [in_designated_lane != in_current_lane]
+S92 --> S94 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S93 --> S92 : 1. [in_current_lane == in_designated_lane && (in_distance_counter-initial_distance_counter) >= in_action_distance]
+S94 --> S70 : 1. do
+S115 --> S114 : 1. [in_applicable_lane]
+S114 --> S117 : 1. [(in_distance_counter-initial_distance_counter) >= (in_action_distance - ((16.0)* in_current_speed/3.6)-50)]
+S117 --> S116 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance+ in_action_distance || !in_applicable_lane]
+S116 --> S118 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S118 --> S70 : 1. do
+S133 --> S132 : 1. [in_applicable_lane]
+S132 --> S134 : 1. do
+S134 --> S135 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance]
+S135 --> S136 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S136 --> S70 : 1. do
+S151 --> S156 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S150 --> S152 : 1. do
+S152 --> S154 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance - ((16.0)* in_current_speed/3.6)]
+S155 --> S153 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance]
+S153 --> S156 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S154 --> S155 : 1. [!in_applicable_lane]
+S156 --> S70 : 1. do
+S171 --> S173 : 1. do
+S172 --> S177 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S173 --> S175 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance - ((16.0)* in_current_speed/3.6)]
+S176 --> S174 : 1. [(in_distance_counter-initial_distance_counter) >= in_action_distance]
+S174 --> S177 : 1. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S175 --> S176 : 1. [!in_applicable_lane]
+S177 --> S70 : 1. do
+S192 --> S191 : 1. do
+S191 --> S70 : 1. do
+J271 --> J272
+J272 --> J274
+J274 --> J275
+J275 --> J277
+J277 --> J279
+J279 --> J281
+J281 --> J283
+J283 --> J285
+J285 --> J287
+J287 --> S190
+S26 --> S32 : 2. [in_ad_level == 0]
+S27 --> S32 : 2. [!in_all_lanes && (in_distance_counter-initial_distance_counter) >=  in_action_distance -50.0]
+S28 --> S31 : 2. [!in_applicable_lane]
+S29 --> S32 : 2. [in_ad_level==0]
+S30 --> S32 : 2. [in_ad_level == 0]
+S55 --> S55 : 2. do
+S54 --> S56 : 2. [in_current_speed < 25.0]
+S56 --> S56 : 2. do
+S75 --> S76 : 2. [(in_distance_counter-initial_distance_counter) >= in_action_distance - (20.0* in_current_speed/3.6)]
+S90 --> S94 : 2. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S91 --> S92 : 2. [in_current_lane == in_designated_lane && (in_distance_counter-initial_distance_counter) >= in_action_distance]
+S116 --> S115 : 2. do
+S115 --> S118 : 2. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S114 --> S116 : 2. [!in_applicable_lane]
+S133 --> S136 : 2. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S151 --> S150 : 2. [in_applicable_lane]
+S154 --> S156 : 2. [(in_distance_counter-initial_distance_counter) >= in_event_distance + in_action_distance]
+S172 --> S171 : 2. [in_applicable_lane]
+S27 --> S26 : 3. [in_all_lanes]
+@enduml

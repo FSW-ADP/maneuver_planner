@@ -1,0 +1,7 @@
+/cmake-build-debug/
+
+# Simulink / Simulink Coder output (not used any more, see statesmith/)
+/maneuver_subsystem_ert_rtw/
+/slprj/
+*.slxc
+*.autosave
