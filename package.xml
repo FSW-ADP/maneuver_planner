@@ -11,9 +11,7 @@
   <depend>rclcpp</depend>
 
   <build_depend>rcl</build_depend>
-  <build_depend>route_msgs</build_depend>
   <build_depend>car_msgs</build_depend>
-  <build_depend>subgoal_msgs</build_depend>
   <build_depend>v2x_service_msgs</build_depend>
   <build_depend>routegoal_msgs</build_depend>
   <build_depend>new_route_msgs</build_depend>
